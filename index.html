@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=yes">
+  <title>Логопотам и Волшебный Сундучок</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+    body {
+      background: #2d5a27;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+    #app {
+      width: 100%;
+      max-width: 420px;
+      height: 100%;
+      max-height: 750px;
+      background: linear-gradient(145deg, #b8e4b0 0%, #7bbf6a 100%);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      border-radius: 30px;
+      display: flex;
+      flex-direction: column;
+    }
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.3s ease;
+      opacity: 0;
+      pointer-events: none;
+      background: inherit;
+    }
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 10;
+    }
+    .logopotam-speech {
+      background: #fff9e6;
+      border: 4px solid #f4a261;
+      border-radius: 30px;
+      padding: 15px 20px;
+      margin: 15px 0;
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #4a3b2f;
+      text-align: center;
+      box-shadow: 0 6px 0 #d08c4a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 90%;
+    }
+    .big-emoji {
+      font-size: 3.5rem;
+      filter: drop-shadow(0 8px 6px rgba(0,0,0,0.2));
+    }
+    button {
+      background: #ffb347;
+      border: none;
+      border-radius: 50px;
+      padding: 18px 30px;
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: white;
+      text-shadow: 2px 2px 0 #b45f2a;
+      box-shadow: 0 8px 0 #b45f2a, 0 10px 15px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: 0.1s linear;
+      min-width: 80px;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      letter-spacing: 1px;
+      margin: 10px;
+      touch-action: manipulation;
+    }
+    button:active {
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #b45f2a, 0 6px 10px rgba(0,0,0,0.2);
+    }
+    .parent-btn {
+      position: absolute;
+      bottom: 15px;
+      right: 15px;
+      background: rgba(255,255,255,0.7);
+      border: 2px solid #aaa;
+      color: #666;
+      font-size: 0.9rem;
+      padding: 8px 15px;
+      min-width: auto;
+      min-height: auto;
+      box-shadow: 0 3px 0 #888;
+      text-shadow: none;
+      z-index: 20;
+    }
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 25px;
+      margin: 30px 0;
+      width: 100%;
+      justify-items: center;
+    }
+    .island {
+      width: 85px;
+      height: 85px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      background: #b0b0b0;
+      box-shadow: 0 6px 0 #6b6b6b;
+      transition: 0.2s;
+      position: relative;
+    }
+    .island.completed {
+      background: #7bc86c;
+      box-shadow: 0 6px 0 #3d6b32;
+    }
+    .island.current {
+      background: #ffd966;
+      box-shadow: 0 6px 0 #d69b2c;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    .chest {
+      font-size: 4rem;
+      filter: grayscale(1) brightness(0.4);
+      margin: 10px;
+    }
+    .bucket-scale {
+      width: 80%;
+      height: 30px;
+      background: #ddd;
+      border-radius: 15px;
+      margin: 15px 0;
+      overflow: hidden;
+      border: 3px solid #8b5a2b;
+    }
+    .fill {
+      height: 100%;
+      width: 0%;
+      background: #3a86ff;
+      transition: width 0.2s;
+    }
+    .droplet {
+      position: absolute;
+      font-size: 2.2rem;
+      animation: float 3s infinite alternate;
+      cursor: pointer;
+      filter: drop-shadow(0 0 6px white);
+    }
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-20px); }
+    }
+    .cactus-img {
+      font-size: 5rem;
+      transition: transform 0.5s;
+    }
+    .erase-area {
+      width: 100%;
+      height: 200px;
+      background: #d4a373;
+      border-radius: 30px;
+      position: relative;
+      overflow: hidden;
+      border: 4px solid #8b5a2b;
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .success-animation {
+      position: absolute;
+      font-size: 3rem;
+      animation: pop 0.6s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes pop {
+      0% { transform: scale(0); opacity: 1; }
+      100% { transform: scale(2.5); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="mapScreen" class="screen active">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+      <span class="big-emoji">🦛</span>
+      <span style="font-size: 2rem; font-weight: bold; color: #2d5a27;">Логопотам</span>
+    </div>
+    <div class="chest" id="chestIcon">🧳</div>
+    <div style="font-weight: bold; margin-bottom: 15px; font-size: 1.2rem;" id="chestStatus">Сундучок закрыт (0/6)</div>
+    <div class="map-grid" id="islandGrid"></div>
+    <button id="toCurrentIslandBtn">🏝️ На остров</button>
+    <button class="parent-btn" id="parentsBtnMap">👨‍👩‍👧 Родителям</button>
+  </div>
+  <div id="islandScreen" class="screen">
+    <div id="islandContent" style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center;"></div>
+    <button class="parent-btn" id="parentsBtnIsland">👨‍👩‍👧 Родителям</button>
+  </div>
+  <div id="parentsScreen" class="screen">
+    <div style="background: #fff9e6; border-radius: 30px; padding: 25px; max-width: 90%; text-align: center;">
+      <span class="big-emoji">🦛</span>
+      <h2 style="color: #4a3b2f;">Советы родителям</h2>
+      <p style="font-size: 1.2rem; margin: 15px 0;">Возраст 2-3 года:<br>• Повторяйте звуки вместе<br>• Хвалите за попытки<br>• Не заставляйте, играйте!</p>
+      <button id="closeParentsBtn">🔙 Назад</button>
+    </div>
+  </div>
+</div>
+<script>
+  (function() {
+    const tg = window.Telegram?.WebApp;
+    let userName = "Друг";
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      userName = tg.initDataUnsafe?.user?.first_name || "Малыш";
+    }
+
+    const TOTAL_ISLANDS = 6;
+    let gameState = {
+      currentIsland: 1,
+      completedIslands: [],
+      islandProgress: {}
+    };
+
+    function loadProgress() {
+      const saved = localStorage.getItem('logopotam_progress');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          gameState = { ...gameState, ...parsed };
+        } catch(e) {}
+      }
+    }
+    function saveProgress() {
+      localStorage.setItem('logopotam_progress', JSON.stringify(gameState));
+    }
+
+    const mapScreen = document.getElementById('mapScreen');
+    const islandScreen = document.getElementById('islandScreen');
+    const parentsScreen = document.getElementById('parentsScreen');
+    const islandGrid = document.getElementById('islandGrid');
+    const chestStatus = document.getElementById('chestStatus');
+    const chestIcon = document.getElementById('chestIcon');
+    const islandContent = document.getElementById('islandContent');
+
+    function showScreen(screen) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      screen.classList.add('active');
+    }
+
+    function renderMap() {
+      islandGrid.innerHTML = '';
+      for (let i = 1; i <= TOTAL_ISLANDS; i++) {
+        const islandDiv = document.createElement('div');
+        islandDiv.className = 'island';
+        if (gameState.completedIslands.includes(i)) {
+          islandDiv.classList.add('completed');
+          islandDiv.textContent = '✅';
+        } else if (i === gameState.currentIsland) {
+          islandDiv.classList.add('current');
+          islandDiv.textContent = '🏝️';
+        } else {
+          islandDiv.textContent = '🔒';
+        }
+        islandDiv.addEventListener('click', () => {
+          if (i === gameState.currentIsland) startIsland(i);
+        });
+        islandGrid.appendChild(islandDiv);
+      }
+      const completedCount = gameState.completedIslands.length;
+      chestStatus.textContent = completedCount === TOTAL_ISLANDS ? 'Сундучок открыт!' : 'Сундучок закрыт (' + completedCount + '/6)';
+      chestIcon.style.filter = completedCount === TOTAL_ISLANDS ? 'none' : 'grayscale(1) brightness(0.4)';
+      document.getElementById('toCurrentIslandBtn').style.display = gameState.currentIsland <= TOTAL_ISLANDS ? 'flex' : 'none';
+    }
+
+    function startIsland(islandNumber) {
+      if (islandNumber !== gameState.currentIsland) return;
+      gameState.islandProgress[islandNumber] = gameState.islandProgress[islandNumber] || 0;
+      renderIsland(islandNumber);
+      showScreen(islandScreen);
+    }
+
+    function clearIslandContent() {
+      islandContent.innerHTML = '';
+    }
+
+    function runIslandTask(islandNum, step) {
+      clearIslandContent();
+      if (islandNum === 1) {
+        if (step === 0) taskIntro(islandNum);
+        else if (step === 1) taskWaterCamel(islandNum);
+        else if (step === 2) taskEcho(islandNum);
+        else if (step === 3) taskReveal(islandNum);
+        else if (step === 4) taskFootprints(islandNum);
+        else if (step === 5) islandComplete(islandNum);
+      } else {
+        islandContent.innerHTML = '<div style="text-align: center;"><span class="big-emoji">🦛</span><div class="logopotam-speech">Остров ' + islandNum + ' скоро появится! 🚧</div><button id="backToMapFromStub">🗺️ На карту</button></div>';
+        document.getElementById('backToMapFromStub').addEventListener('click', () => showScreen(mapScreen));
+      }
+    }
+
+    function nextStep(islandNum) {
+      let step = gameState.islandProgress[islandNum] || 0;
+      step++;
+      gameState.islandProgress[islandNum] = step;
+      saveProgress();
+      runIslandTask(islandNum, step);
+    }
+
+    function renderIsland(islandNum) {
+      const step = gameState.islandProgress[islandNum] || 0;
+      runIslandTask(islandNum, step);
+    }
+
+    function taskIntro(islandNum) {
+      islandContent.innerHTML = '<span class="big-emoji">🦛</span><div class="logopotam-speech">О нет! Тут живёт Тишина! Давай её победим звуками?</div><button id="startIslandBtn">Да! 🎉</button>';
+      document.getElementById('startIslandBtn').addEventListener('click', () => nextStep(islandNum));
+    }
+
+    function taskWaterCamel(islandNum) {
+      islandContent.innerHTML = '<div style="display: flex; align-items: center; gap: 15px;"><span class="big-emoji">🐪</span><span class="big-emoji">🪣</span></div><div class="bucket-scale"><div id="waterFill" class="fill" style="width: 0%;"></div></div><div style="position: relative; width: 100%; height: 180px;" id="dropletContainer"></div><div class="logopotam-speech" style="font-size: 1rem;">Собирай капли! 💧</div>';
+      const container = document.getElementById('dropletContainer');
+      const fillBar = document.getElementById('waterFill');
+      let collected = 0;
+      const maxDrops = 8;
+      function createDroplets() {
+        container.innerHTML = '';
+        for (let i = 0; i < 6; i++) {
+          const drop = document.createElement('span');
+          drop.className = 'droplet';
+          drop.textContent = '💧';
+          drop.style.left = Math.random() * 80 + '%';
+          drop.style.top = Math.random() * 60 + '%';
+          drop.addEventListener('click', (e) => {
+            e.stopPropagation();
+            try {
+              const ctx = new (window.AudioContext || window.webkitAudioContext)();
+              const osc = ctx.createOscillator();
+              osc.type = 'sine';
+              osc.frequency.value = 600;
+              osc.connect(ctx.destination);
+              osc.start();
+              osc.stop(ctx.currentTime + 0.1);
+            } catch(ee) {}
+            drop.remove();
+            collected++;
+            fillBar.style.width = (collected / maxDrops * 100) + '%';
+            if (collected >= maxDrops) {
+              container.innerHTML = '<span style="font-size:2rem;">🎉 Верблюд рад!</span>';
+              setTimeout(() => nextStep(islandNum), 1000);
+            } else {
+              if (container.children.length < 3) createDroplets();
+            }
+          });
+          container.appendChild(drop);
+        }
+      }
+      createDroplets();
+    }
+
+    function taskEcho(islandNum) {
+      islandContent.innerHTML = '<span class="big-emoji">🦛</span><div class="logopotam-speech">Скажи "Ого!" громко, и кактус вырастет!</div><span class="cactus-img" id="cactusEmoji">🌵</span><button id="recordEchoBtn">🎤 Записать голос</button><div id="echoStatus"></div>';
+      document.getElementById('recordEchoBtn').addEventListener('click', async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const audioContext = new AudioContext();
+          const source = audioContext.createMediaStreamSource(stream);
+          const analyser = audioContext.createAnalyser();
+          source.connect(analyser);
+          analyser.fftSize = 256;
+          const dataArray = new Uint8Array(analyser.frequencyBinCount);
+          const checkVolume = () => {
+            analyser.getByteFrequencyData(dataArray);
+            let sum = dataArray.reduce((a,b) => a+b, 0);
+            if (sum > 800) {
+              document.getElementById('cactusEmoji').style.transform = 'scale(2)';
+              document.getElementById('echoStatus').innerHTML = '🌵 Кактус вырос!';
+              stream.getTracks().forEach(t => t.stop());
+              audioContext.close();
+              setTimeout(() => nextStep(islandNum), 1200);
+            } else {
+              requestAnimationFrame(checkVolume);
+            }
+          };
+          checkVolume();
+          setTimeout(() => {
+            if (stream.active) {
+              stream.getTracks().forEach(t => t.stop());
+              audioContext.close();
+              document.getElementById('echoStatus').innerHTML = 'Попробуй громче!';
+            }
+          }, 4000);
+        } catch (e) {
+          document.getElementById('echoStatus').innerHTML = '🎤 Микрофон недоступен. Идём дальше!';
+          setTimeout(() => nextStep(islandNum), 2000);
+        }
+      });
+    }
+
+    function taskReveal(islandNum) {
+      islandContent.innerHTML = '<div class="logopotam-speech">Кто спрятался? Води пальчиком!</div><div class="erase-area" id="eraseContainer"><canvas id="eraseCanvas"></canvas></div><div style="display: flex; gap: 20px; margin-top: 15px;"><button id="answerCat">🐱 Кошка</button><button id="answerDog">🐶 Собака</button></div>';
+      const canvas = document.getElementById('eraseCanvas');
+      const container = document.getElementById('eraseContainer');
+      canvas.width = container.clientWidth;
+      canvas.height = container.clientHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#d4a373';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.font = '80px Arial';
+      ctx.fillStyle = '#8b5a2b';
+      ctx.fillText('🐱', canvas.width/2-40, canvas.height/2+20);
+      function erase(e) {
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+        const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+        ctx.clearRect(x-15, y-15, 30, 30);
+      }
+      canvas.addEventListener('touchmove', erase);
+      canvas.addEventListener('mousemove', erase);
+      document.getElementById('answerCat').addEventListener('click', () => {
+        const star = document.createElement('div');
+        star.className = 'success-animation';
+        star.textContent = '⭐';
+        star.style.left = '50%';
+        star.style.top = '40%';
+        islandContent.appendChild(star);
+        setTimeout(() => star.remove(), 700);
+        nextStep(islandNum);
+      });
+      document.getElementById('answerDog').addEventListener('click', () => {
+        alert('Попробуй ещё!');
+      });
+    }
+
+    function taskFootprints(islandNum) {
+      islandContent.innerHTML = '<div class="logopotam-speech">Веди пальцем по следам: "Топ-топ-топ"</div><div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin: 20px 0;" id="footprintsRow">' + Array.from({length: 5}, (_,i) => '<span class="footprint" data-index="' + i + '" style="font-size: 3rem; opacity: 0.5;">👣</span>').join('') + '</div><div id="footprintMsg"></div>';
+      const prints = document.querySelectorAll('.footprint');
+      let currentIdx = 0;
+      prints.forEach((p, idx) => {
+        p.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          if (idx === currentIdx) {
+            p.style.opacity = '1';
+            p.style.color = '#ffb703';
+            currentIdx++;
+            if (currentIdx === prints.length) {
+              document.getElementById('footprintMsg').innerHTML = '🎉 Молодец!';
+              setTimeout(() => nextStep(islandNum), 800);
+            }
+          }
+        });
+      });
+    }
+
+    function islandComplete(islandNum) {
+      if (!gameState.completedIslands.includes(islandNum)) {
+        gameState.completedIslands.push(islandNum);
+        if (gameState.currentIsland < TOTAL_ISLANDS) gameState.currentIsland++;
+        saveProgress();
+      }
+      clearIslandContent();
+      islandContent.innerHTML = '<span class="big-emoji">🦛</span><div class="logopotam-speech">Тишина убежала! Замок №' + islandNum + ' открыт!</div><span style="font-size: 4rem;">🔓</span><button id="backToMapBtn">🗺️ На карту</button>';
+      document.getElementById('backToMapBtn').addEventListener('click', () => {
+        renderMap();
+        showScreen(mapScreen);
+      });
+      renderMap();
+    }
+
+    document.getElementById('toCurrentIslandBtn').addEventListener('click', () => {
+      if (gameState.currentIsland <= TOTAL_ISLANDS) startIsland(gameState.currentIsland);
+    });
+    document.getElementById('parentsBtnMap').addEventListener('click', () => showScreen(parentsScreen));
+    document.getElementById('parentsBtnIsland').addEventListener('click', () => showScreen(parentsScreen));
+    document.getElementById('closeParentsBtn').addEventListener('click', () => {
+      showScreen(mapScreen.classList.contains('active') ? mapScreen : islandScreen);
+    });
+
+    loadProgress();
+    renderMap();
+  })();
+</script>
+</body>
+</html>
