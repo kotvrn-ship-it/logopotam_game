@@ -14,7 +14,7 @@
       font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
     }
     body {
-      background: #2d5a27;
+      background: #1a3a1a;
       width: 100vw;
       height: 100vh;
       overflow: hidden;
@@ -28,13 +28,36 @@
       max-width: 420px;
       height: 100%;
       max-height: 750px;
-      background: linear-gradient(145deg, #b8e4b0 0%, #7bbf6a 100%);
+      background: linear-gradient(180deg, #87CEEB 0%, #98FB98 40%, #228B22 100%);
       position: relative;
       overflow: hidden;
       box-shadow: 0 20px 40px rgba(0,0,0,0.5);
       border-radius: 30px;
       display: flex;
       flex-direction: column;
+    }
+    .clouds {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .cloud {
+      position: absolute;
+      font-size: 3rem;
+      opacity: 0.8;
+      animation: floatCloud 8s infinite ease-in-out;
+      filter: drop-shadow(0 0 10px white);
+    }
+    .cloud:nth-child(1) { top: 5%; left: 10%; animation-delay: 0s; }
+    .cloud:nth-child(2) { top: 12%; left: 60%; animation-delay: 2s; font-size: 2.5rem; }
+    .cloud:nth-child(3) { top: 3%; left: 35%; animation-delay: 4s; font-size: 2rem; }
+    @keyframes floatCloud {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(20px); }
     }
     .screen {
       position: absolute;
@@ -47,15 +70,56 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.5s ease, transform 0.5s ease;
       opacity: 0;
       pointer-events: none;
-      background: inherit;
+      z-index: 1;
+      transform: scale(0.95);
     }
     .screen.active {
       opacity: 1;
       pointer-events: auto;
       z-index: 10;
+      transform: scale(1);
+    }
+    .logopotam-container {
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .logopotam-container:active {
+      transform: scale(0.9);
+    }
+    .logopotam-face {
+      font-size: 5rem;
+      transition: transform 0.3s;
+      display: inline-block;
+    }
+    .logopotam-face.happy {
+      animation: bounce 0.5s ease;
+    }
+    .logopotam-face.sad {
+      transform: rotate(5deg);
+      opacity: 0.7;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-25px); }
+      50% { transform: translateY(0); }
+      70% { transform: translateY(-10px); }
+    }
+    .logopotam-eyes {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.2rem;
+      letter-spacing: 12px;
+      animation: blink 3s infinite;
+    }
+    @keyframes blink {
+      0%, 90%, 100% { opacity: 1; }
+      95% { opacity: 0.2; }
     }
     .logopotam-speech {
       background: #fff9e6;
@@ -72,13 +136,18 @@
       align-items: center;
       gap: 10px;
       max-width: 90%;
+      animation: fadeInUp 0.5s ease;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .big-emoji {
       font-size: 3.5rem;
       filter: drop-shadow(0 8px 6px rgba(0,0,0,0.2));
     }
     button {
-      background: #ffb347;
+      background: linear-gradient(180deg, #ffb347 0%, #ff8c00 100%);
       border: none;
       border-radius: 50px;
       padding: 18px 30px;
@@ -86,7 +155,7 @@
       font-weight: bold;
       color: white;
       text-shadow: 2px 2px 0 #b45f2a;
-      box-shadow: 0 8px 0 #b45f2a, 0 10px 15px rgba(0,0,0,0.2);
+      box-shadow: 0 8px 0 #b45f2a, 0 10px 20px rgba(0,0,0,0.3);
       cursor: pointer;
       transition: 0.1s linear;
       min-width: 80px;
@@ -98,6 +167,22 @@
       letter-spacing: 1px;
       margin: 10px;
       touch-action: manipulation;
+      position: relative;
+      overflow: hidden;
+    }
+    button::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    button:active::after {
+      opacity: 1;
     }
     button:active {
       transform: translateY(4px);
@@ -107,56 +192,102 @@
       position: absolute;
       bottom: 15px;
       right: 15px;
-      background: rgba(255,255,255,0.7);
-      border: 2px solid #aaa;
-      color: #666;
+      background: rgba(255,255,255,0.8);
+      border: 2px solid #ccc;
+      color: #888;
       font-size: 0.9rem;
       padding: 8px 15px;
       min-width: auto;
       min-height: auto;
-      box-shadow: 0 3px 0 #888;
+      box-shadow: 0 3px 0 #aaa;
       text-shadow: none;
       z-index: 20;
+      background: linear-gradient(180deg, #fff 0%, #eee 100%);
     }
     .map-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 25px;
-      margin: 30px 0;
+      gap: 20px;
+      margin: 20px 0;
       width: 100%;
       justify-items: center;
+      position: relative;
+      z-index: 2;
     }
     .island {
-      width: 85px;
-      height: 85px;
+      width: 80px;
+      height: 80px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 2.5rem;
-      background: #b0b0b0;
-      box-shadow: 0 6px 0 #6b6b6b;
-      transition: 0.2s;
+      background: linear-gradient(180deg, #d0d0d0, #909090);
+      box-shadow: 0 6px 0 #6b6b6b, 0 0 20px rgba(0,0,0,0.2);
+      transition: 0.3s;
       position: relative;
+      border: 3px solid #bbb;
     }
     .island.completed {
-      background: #7bc86c;
-      box-shadow: 0 6px 0 #3d6b32;
+      background: linear-gradient(180deg, #7bc86c, #3d8b32);
+      box-shadow: 0 6px 0 #2d6b22, 0 0 25px rgba(123,200,108,0.6);
+      border-color: #5a9;
+      animation: glow 2s infinite;
     }
     .island.current {
-      background: #ffd966;
-      box-shadow: 0 6px 0 #d69b2c;
+      background: linear-gradient(180deg, #ffd966, #f0a500);
+      box-shadow: 0 6px 0 #c8860a, 0 0 30px rgba(255,217,102,0.8);
+      border-color: #f0a500;
       animation: pulse 1s infinite;
     }
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 6px 0 #2d6b22, 0 0 25px rgba(123,200,108,0.6); }
+      50% { box-shadow: 0 6px 0 #2d6b22, 0 0 45px rgba(123,200,108,1); }
+    }
     @keyframes pulse {
-      0% { transform: scale(1); }
+      0%, 100% { transform: scale(1); }
       50% { transform: scale(1.1); }
-      100% { transform: scale(1); }
+    }
+    .golden-path {
+      position: absolute;
+      font-size: 1.2rem;
+      opacity: 0.6;
+      animation: sparkle 1.5s infinite;
+      pointer-events: none;
+    }
+    @keyframes sparkle {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+    .chest-area {
+      position: relative;
+      z-index: 2;
+      margin: 10px 0;
     }
     .chest {
-      font-size: 4rem;
-      filter: grayscale(1) brightness(0.4);
-      margin: 10px;
+      font-size: 4.5rem;
+      transition: all 0.5s;
+      filter: drop-shadow(0 0 15px rgba(255,215,0,0.5));
+    }
+    .chest.glow {
+      filter: drop-shadow(0 0 30px rgba(255,215,0,1));
+      animation: chestShake 0.3s ease;
+    }
+    @keyframes chestShake {
+      0%, 100% { transform: rotate(0); }
+      25% { transform: rotate(-5deg); }
+      75% { transform: rotate(5deg); }
+    }
+    .key-fly {
+      position: fixed;
+      font-size: 3rem;
+      z-index: 100;
+      pointer-events: none;
+      animation: flyToChest 1.5s ease-in forwards;
+    }
+    @keyframes flyToChest {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(calc(50vw - 50%), calc(-50vh + 50%)) scale(3); opacity: 0; }
     }
     .bucket-scale {
       width: 80%;
@@ -166,36 +297,62 @@
       margin: 15px 0;
       overflow: hidden;
       border: 3px solid #8b5a2b;
+      box-shadow: inset 0 3px 6px rgba(0,0,0,0.2);
     }
     .fill {
       height: 100%;
       width: 0%;
-      background: #3a86ff;
+      background: linear-gradient(90deg, #3a86ff, #6ab0ff);
       transition: width 0.2s;
+      border-radius: 12px;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.5);
     }
     .droplet {
       position: absolute;
-      font-size: 2.2rem;
-      animation: float 3s infinite alternate;
+      font-size: 2.5rem;
+      animation: fallDrop 2s infinite ease-in;
       cursor: pointer;
-      filter: drop-shadow(0 0 6px white);
+      filter: drop-shadow(0 0 8px rgba(100,180,255,0.8));
+      z-index: 5;
     }
-    @keyframes float {
-      0% { transform: translateY(0px); }
-      100% { transform: translateY(-20px); }
+    @keyframes fallDrop {
+      0% { transform: translateY(-50px); opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateY(250px); opacity: 0; }
+    }
+    .splash {
+      position: absolute;
+      font-size: 1.5rem;
+      pointer-events: none;
+      animation: splashAnim 0.5s ease-out forwards;
+    }
+    @keyframes splashAnim {
+      0% { transform: scale(0); opacity: 1; }
+      100% { transform: scale(2); opacity: 0; }
     }
     .cactus-img {
       font-size: 5rem;
-      transition: transform 0.5s;
+      transition: transform 0.8s ease;
+      display: inline-block;
+    }
+    .cactus-flower {
+      font-size: 1.5rem;
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 0.5s;
     }
     .erase-area {
       width: 100%;
       height: 200px;
-      background: #d4a373;
+      background: linear-gradient(180deg, #e8c98b, #c4964b);
       border-radius: 30px;
       position: relative;
       overflow: hidden;
       border: 4px solid #8b5a2b;
+      box-shadow: inset 0 5px 10px rgba(0,0,0,0.3);
     }
     canvas {
       position: absolute;
@@ -210,32 +367,139 @@
       font-size: 3rem;
       animation: pop 0.6s ease-out forwards;
       pointer-events: none;
+      z-index: 50;
     }
     @keyframes pop {
-      0% { transform: scale(0); opacity: 1; }
-      100% { transform: scale(2.5); opacity: 0; }
+      0% { transform: scale(0) rotate(0deg); opacity: 1; }
+      100% { transform: scale(3) rotate(180deg); opacity: 0; }
+    }
+    .confetti {
+      position: absolute;
+      font-size: 1.5rem;
+      pointer-events: none;
+      animation: confettiFall 1.5s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(300px) rotate(720deg); opacity: 0; }
+    }
+    .pond {
+      position: absolute;
+      bottom: 25%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 3rem;
+      cursor: pointer;
+      z-index: 2;
+      animation: ripple 2s infinite;
+    }
+    @keyframes ripple {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.1); }
+    }
+    .fish-jump {
+      position: absolute;
+      font-size: 2rem;
+      pointer-events: none;
+      animation: fishJump 0.8s ease-out forwards;
+    }
+    @keyframes fishJump {
+      0% { transform: translateY(0) scale(0); opacity: 0; }
+      50% { transform: translateY(-60px) scale(1.2); opacity: 1; }
+      100% { transform: translateY(-100px) scale(0.5); opacity: 0; }
+    }
+    .diary-btn {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      font-size: 2rem;
+      cursor: pointer;
+      z-index: 20;
+      animation: wiggle 3s infinite;
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0); }
+      50% { transform: rotate(10deg); }
+    }
+    .night-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10,10,40,0.4);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 2s;
+    }
+    .stars {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 2s;
+    }
+    .star-dot {
+      position: absolute;
+      font-size: 1rem;
+      animation: twinkle 1.5s infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
     }
   </style>
 </head>
 <body>
 <div id="app">
+  <div class="clouds">
+    <span class="cloud">☁️</span><span class="cloud">☁️</span><span class="cloud">☁️</span>
+  </div>
+  <div class="night-overlay" id="nightOverlay"></div>
+  <div class="stars" id="starsLayer"></div>
+
+  <!-- Карта -->
   <div id="mapScreen" class="screen active">
-    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-      <span class="big-emoji">🦛</span>
-      <span style="font-size: 2rem; font-weight: bold; color: #2d5a27;">Логопотам</span>
+    <span class="diary-btn" id="diaryBtn">📖</span>
+    <div class="logopotam-container" id="mapLogopotam">
+      <span class="logopotam-face" id="mapFace">🦛</span>
     </div>
-    <div class="chest" id="chestIcon">🧳</div>
-    <div style="font-weight: bold; margin-bottom: 15px; font-size: 1.2rem;" id="chestStatus">Сундучок закрыт (0/6)</div>
+    <span style="font-size: 1.8rem; font-weight: bold; color: #2d5a27; text-shadow: 0 0 10px white;">Логопотам</span>
+    <div class="chest-area" id="chestArea">
+      <span class="chest" id="chestIcon">🧳</span>
+    </div>
+    <div style="font-weight: bold; margin-bottom: 10px; font-size: 1.2rem; background: rgba(255,255,255,0.7); padding: 5px 15px; border-radius: 20px;" id="chestStatus">Сундучок закрыт (0/6)</div>
     <div class="map-grid" id="islandGrid"></div>
+    <div class="pond" id="pondArea">💧</div>
     <button id="toCurrentIslandBtn">🏝️ На остров</button>
-    <button class="parent-btn" id="parentsBtnMap">👨‍👩‍👧 Родителям</button>
+    <button class="parent-btn" id="parentsBtnMap">👨‍👩‍👧</button>
   </div>
+
+  <!-- Остров -->
   <div id="islandScreen" class="screen">
-    <div id="islandContent" style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center;"></div>
-    <button class="parent-btn" id="parentsBtnIsland">👨‍👩‍👧 Родителям</button>
+    <div id="islandContent" style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 2;"></div>
+    <button class="parent-btn" id="parentsBtnIsland">👨‍👩‍👧</button>
   </div>
+
+  <!-- Дневник -->
+  <div id="diaryScreen" class="screen">
+    <div style="background: #fff9e6; border-radius: 30px; padding: 25px; max-width: 90%; text-align: center; border: 4px solid #f4a261; box-shadow: 0 10px 20px rgba(0,0,0,0.3);">
+      <span class="big-emoji">📖</span>
+      <h2 style="color: #4a3b2f;">Дневник приключений</h2>
+      <div id="diaryStickers" style="font-size: 2rem; margin: 15px 0;"></div>
+      <p style="font-size: 1.2rem;" id="diaryText">Пройдено островов: 0/6</p>
+      <button id="closeDiaryBtn">🔙 Назад</button>
+    </div>
+  </div>
+
+  <!-- Родители -->
   <div id="parentsScreen" class="screen">
-    <div style="background: #fff9e6; border-radius: 30px; padding: 25px; max-width: 90%; text-align: center;">
+    <div style="background: #fff9e6; border-radius: 30px; padding: 25px; max-width: 90%; text-align: center; border: 4px solid #f4a261;">
       <span class="big-emoji">🦛</span>
       <h2 style="color: #4a3b2f;">Советы родителям</h2>
       <p style="font-size: 1.2rem; margin: 15px 0;">Возраст 2-3 года:<br>• Повторяйте звуки вместе<br>• Хвалите за попытки<br>• Не заставляйте, играйте!</p>
@@ -243,280 +507,388 @@
     </div>
   </div>
 </div>
+
 <script>
-  (function() {
-    const tg = window.Telegram?.WebApp;
-    let userName = "Друг";
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      userName = tg.initDataUnsafe?.user?.first_name || "Малыш";
+(function() {
+  const tg = window.Telegram?.WebApp;
+  let userName = "Друг";
+  if (tg) { tg.ready(); tg.expand(); userName = tg.initDataUnsafe?.user?.first_name || "Малыш"; }
+
+  const TOTAL_ISLANDS = 6;
+  let gameState = {
+    currentIsland: 1,
+    completedIslands: [],
+    islandProgress: {},
+    tapCount: 0,
+    hasFedLogopotam: false
+  };
+
+  function loadProgress() {
+    const saved = localStorage.getItem('logopotam_progress_v2');
+    if (saved) { try { const p = JSON.parse(saved); gameState = {...gameState, ...p}; } catch(e) {} }
+  }
+  function saveProgress() {
+    localStorage.setItem('logopotam_progress_v2', JSON.stringify(gameState));
+  }
+
+  const mapScreen = document.getElementById('mapScreen');
+  const islandScreen = document.getElementById('islandScreen');
+  const parentsScreen = document.getElementById('parentsScreen');
+  const diaryScreen = document.getElementById('diaryScreen');
+  const islandGrid = document.getElementById('islandGrid');
+  const chestStatus = document.getElementById('chestStatus');
+  const chestIcon = document.getElementById('chestIcon');
+  const islandContent = document.getElementById('islandContent');
+  const nightOverlay = document.getElementById('nightOverlay');
+  const starsLayer = document.getElementById('starsLayer');
+  const mapFace = document.getElementById('mapFace');
+  const diaryStickers = document.getElementById('diaryStickers');
+  const diaryText = document.getElementById('diaryText');
+
+  function showScreen(screen) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    screen.classList.add('active');
+  }
+
+  // Волшебные звуки
+  function playSound(type) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      if (type === 'kap') { osc.type = 'sine'; osc.frequency.value = 800; gain.gain.value = 0.3; }
+      else if (type === 'top') { osc.type = 'triangle'; osc.frequency.value = 200; gain.gain.value = 0.2; }
+      else if (type === 'win') { osc.type = 'sine'; osc.frequency.value = 523; gain.gain.value = 0.4; }
+      else if (type === 'key') { osc.type = 'sine'; osc.frequency.value = 1000; gain.gain.value = 0.5; }
+      else if (type === 'nyam') { osc.type = 'square'; osc.frequency.value = 150; gain.gain.value = 0.25; }
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (type==='win'?0.6:0.2));
+      osc.stop(ctx.currentTime + 0.6);
+    } catch(e) {}
+  }
+
+  // Конфетти
+  function spawnConfetti(container) {
+    const emojis = ['⭐','🌟','✨','🎉','🎊','💫','🌈','💖'];
+    for (let i = 0; i < 15; i++) {
+      const c = document.createElement('span');
+      c.className = 'confetti';
+      c.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      c.style.left = Math.random() * 100 + '%';
+      c.style.top = Math.random() * 40 + '%';
+      c.style.animationDelay = Math.random() * 0.5 + 's';
+      (container || islandContent).appendChild(c);
+      setTimeout(() => c.remove(), 2000);
     }
+  }
 
-    const TOTAL_ISLANDS = 6;
-    let gameState = {
-      currentIsland: 1,
-      completedIslands: [],
-      islandProgress: {}
-    };
-
-    function loadProgress() {
-      const saved = localStorage.getItem('logopotam_progress');
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          gameState = { ...gameState, ...parsed };
-        } catch(e) {}
+  // Звёзды и ночь
+  function setNightMode(on) {
+    nightOverlay.style.opacity = on ? '1' : '0';
+    starsLayer.style.opacity = on ? '1' : '0';
+    if (on && starsLayer.children.length === 0) {
+      for (let i = 0; i < 30; i++) {
+        const s = document.createElement('span');
+        s.className = 'star-dot';
+        s.textContent = '⭐';
+        s.style.left = Math.random() * 95 + '%';
+        s.style.top = Math.random() * 50 + '%';
+        s.style.animationDelay = Math.random() * 2 + 's';
+        starsLayer.appendChild(s);
       }
     }
-    function saveProgress() {
-      localStorage.setItem('logopotam_progress', JSON.stringify(gameState));
-    }
+  }
 
-    const mapScreen = document.getElementById('mapScreen');
-    const islandScreen = document.getElementById('islandScreen');
-    const parentsScreen = document.getElementById('parentsScreen');
-    const islandGrid = document.getElementById('islandGrid');
-    const chestStatus = document.getElementById('chestStatus');
-    const chestIcon = document.getElementById('chestIcon');
-    const islandContent = document.getElementById('islandContent');
+  // Логопотам реагирует
+  function logopotamHappy() {
+    mapFace.classList.add('happy');
+    mapFace.textContent = '🦛';
+    setTimeout(() => mapFace.classList.remove('happy'), 600);
+  }
+  function logopotamSad() {
+    mapFace.textContent = '😔';
+    setTimeout(() => { mapFace.textContent = '🦛'; }, 2000);
+  }
 
-    function showScreen(screen) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      screen.classList.add('active');
-    }
-
-    function renderMap() {
-      islandGrid.innerHTML = '';
-      for (let i = 1; i <= TOTAL_ISLANDS; i++) {
-        const islandDiv = document.createElement('div');
-        islandDiv.className = 'island';
-        if (gameState.completedIslands.includes(i)) {
-          islandDiv.classList.add('completed');
-          islandDiv.textContent = '✅';
-        } else if (i === gameState.currentIsland) {
-          islandDiv.classList.add('current');
-          islandDiv.textContent = '🏝️';
-        } else {
-          islandDiv.textContent = '🔒';
-        }
-        islandDiv.addEventListener('click', () => {
-          if (i === gameState.currentIsland) startIsland(i);
-        });
-        islandGrid.appendChild(islandDiv);
-      }
-      const completedCount = gameState.completedIslands.length;
-      chestStatus.textContent = completedCount === TOTAL_ISLANDS ? 'Сундучок открыт!' : 'Сундучок закрыт (' + completedCount + '/6)';
-      chestIcon.style.filter = completedCount === TOTAL_ISLANDS ? 'none' : 'grayscale(1) brightness(0.4)';
-      document.getElementById('toCurrentIslandBtn').style.display = gameState.currentIsland <= TOTAL_ISLANDS ? 'flex' : 'none';
-    }
-
-    function startIsland(islandNumber) {
-      if (islandNumber !== gameState.currentIsland) return;
-      gameState.islandProgress[islandNumber] = gameState.islandProgress[islandNumber] || 0;
-      renderIsland(islandNumber);
-      showScreen(islandScreen);
-    }
-
-    function clearIslandContent() {
-      islandContent.innerHTML = '';
-    }
-
-    function runIslandTask(islandNum, step) {
-      clearIslandContent();
-      if (islandNum === 1) {
-        if (step === 0) taskIntro(islandNum);
-        else if (step === 1) taskWaterCamel(islandNum);
-        else if (step === 2) taskEcho(islandNum);
-        else if (step === 3) taskReveal(islandNum);
-        else if (step === 4) taskFootprints(islandNum);
-        else if (step === 5) islandComplete(islandNum);
+  // Карта
+  function renderMap() {
+    islandGrid.innerHTML = '';
+    const islandEmojis = ['🏜️','🌴','🏔️','🌋','🏖️','🌸'];
+    for (let i = 1; i <= TOTAL_ISLANDS; i++) {
+      const div = document.createElement('div');
+      div.className = 'island';
+      if (gameState.completedIslands.includes(i)) {
+        div.classList.add('completed');
+        div.textContent = '✅';
+      } else if (i === gameState.currentIsland) {
+        div.classList.add('current');
+        div.textContent = islandEmojis[i-1] || '🏝️';
       } else {
-        islandContent.innerHTML = '<div style="text-align: center;"><span class="big-emoji">🦛</span><div class="logopotam-speech">Остров ' + islandNum + ' скоро появится! 🚧</div><button id="backToMapFromStub">🗺️ На карту</button></div>';
-        document.getElementById('backToMapFromStub').addEventListener('click', () => showScreen(mapScreen));
+        div.textContent = '🔒';
       }
+      div.addEventListener('click', () => { if (i === gameState.currentIsland) startIsland(i); });
+      islandGrid.appendChild(div);
     }
+    const completed = gameState.completedIslands.length;
+    chestStatus.textContent = completed === TOTAL_ISLANDS ? '🎉 Сундучок открыт! 🎉' : `Сундучок закрыт (${completed}/6)`;
+    chestIcon.style.filter = completed === TOTAL_ISLANDS ? 'none' : 'grayscale(0.5) brightness(0.5)';
+    if (completed === TOTAL_ISLANDS) {
+      chestIcon.classList.add('glow');
+      setNightMode(true);
+    }
+    document.getElementById('toCurrentIslandBtn').style.display = gameState.currentIsland <= TOTAL_ISLANDS ? 'flex' : 'none';
+    updateDiary();
+  }
 
-    function nextStep(islandNum) {
-      let step = gameState.islandProgress[islandNum] || 0;
-      step++;
-      gameState.islandProgress[islandNum] = step;
+  function updateDiary() {
+    const completed = gameState.completedIslands.length;
+    diaryText.textContent = `Пройдено островов: ${completed}/6`;
+    diaryStickers.innerHTML = '';
+    const stickers = ['🏜️','🌴','🏔️','🌋','🏖️','🌸'];
+    for (let i = 0; i < TOTAL_ISLANDS; i++) {
+      diaryStickers.innerHTML += gameState.completedIslands.includes(i+1) ? stickers[i] : '❓';
+    }
+    if (gameState.hasFedLogopotam) diaryStickers.innerHTML += ' 🍉';
+  }
+
+  // Пруд с рыбками
+  document.getElementById('pondArea').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const fish = document.createElement('span');
+    fish.className = 'fish-jump';
+    fish.textContent = ['🐠','🐟','🐡'][Math.floor(Math.random()*3)];
+    fish.style.left = (30 + Math.random()*40) + '%';
+    fish.style.bottom = '25%';
+    document.getElementById('mapScreen').appendChild(fish);
+    setTimeout(() => fish.remove(), 900);
+  });
+
+  // Дневник
+  document.getElementById('diaryBtn').addEventListener('click', () => showScreen(diaryScreen));
+  document.getElementById('closeDiaryBtn').addEventListener('click', () => showScreen(mapScreen));
+
+  // Покормить Логопотама
+  document.getElementById('mapLogopotam').addEventListener('click', function(e) {
+    e.stopPropagation();
+    gameState.tapCount++;
+    if (gameState.tapCount >= 10 && !gameState.hasFedLogopotam) {
+      gameState.hasFedLogopotam = true;
       saveProgress();
-      runIslandTask(islandNum, step);
+      playSound('nyam');
+      mapFace.textContent = '😋';
+      spawnConfetti(mapScreen);
+      setTimeout(() => { mapFace.textContent = '🦛'; renderMap(); }, 1500);
+      alert('🎉 Логопотам наелся арбузиков! Спасибо!');
     }
+    logopotamHappy();
+  });
 
-    function renderIsland(islandNum) {
-      const step = gameState.islandProgress[islandNum] || 0;
-      runIslandTask(islandNum, step);
+  // Острова
+  function startIsland(num) {
+    if (num !== gameState.currentIsland) return;
+    gameState.islandProgress[num] = gameState.islandProgress[num] || 0;
+    renderIsland(num);
+    showScreen(islandScreen);
+  }
+
+  function clearIslandContent() { islandContent.innerHTML = ''; }
+
+  function runIslandTask(num, step) {
+    clearIslandContent();
+    if (num === 1) {
+      if (step === 0) taskIntro(num);
+      else if (step === 1) taskWaterCamel(num);
+      else if (step === 2) taskEcho(num);
+      else if (step === 3) taskReveal(num);
+      else if (step === 4) taskFootprints(num);
+      else if (step === 5) islandComplete(num);
+    } else {
+      islandContent.innerHTML = '<div style="text-align:center"><span class="big-emoji">🦛</span><div class="logopotam-speech">Остров '+num+' скоро появится! 🚧</div><button id="backToMapFromStub">🗺️ На карту</button></div>';
+      document.getElementById('backToMapFromStub').addEventListener('click', () => showScreen(mapScreen));
     }
+  }
 
-    function taskIntro(islandNum) {
-      islandContent.innerHTML = '<span class="big-emoji">🦛</span><div class="logopotam-speech">О нет! Тут живёт Тишина! Давай её победим звуками?</div><button id="startIslandBtn">Да! 🎉</button>';
-      document.getElementById('startIslandBtn').addEventListener('click', () => nextStep(islandNum));
-    }
+  function nextStep(num) {
+    let step = gameState.islandProgress[num] || 0;
+    step++;
+    gameState.islandProgress[num] = step;
+    saveProgress();
+    runIslandTask(num, step);
+  }
 
-    function taskWaterCamel(islandNum) {
-      islandContent.innerHTML = '<div style="display: flex; align-items: center; gap: 15px;"><span class="big-emoji">🐪</span><span class="big-emoji">🪣</span></div><div class="bucket-scale"><div id="waterFill" class="fill" style="width: 0%;"></div></div><div style="position: relative; width: 100%; height: 180px;" id="dropletContainer"></div><div class="logopotam-speech" style="font-size: 1rem;">Собирай капли! 💧</div>';
-      const container = document.getElementById('dropletContainer');
-      const fillBar = document.getElementById('waterFill');
-      let collected = 0;
-      const maxDrops = 8;
-      function createDroplets() {
-        container.innerHTML = '';
-        for (let i = 0; i < 6; i++) {
-          const drop = document.createElement('span');
-          drop.className = 'droplet';
-          drop.textContent = '💧';
-          drop.style.left = Math.random() * 80 + '%';
-          drop.style.top = Math.random() * 60 + '%';
-          drop.addEventListener('click', (e) => {
-            e.stopPropagation();
-            try {
-              const ctx = new (window.AudioContext || window.webkitAudioContext)();
-              const osc = ctx.createOscillator();
-              osc.type = 'sine';
-              osc.frequency.value = 600;
-              osc.connect(ctx.destination);
-              osc.start();
-              osc.stop(ctx.currentTime + 0.1);
-            } catch(ee) {}
-            drop.remove();
-            collected++;
-            fillBar.style.width = (collected / maxDrops * 100) + '%';
-            if (collected >= maxDrops) {
-              container.innerHTML = '<span style="font-size:2rem;">🎉 Верблюд рад!</span>';
-              setTimeout(() => nextStep(islandNum), 1000);
-            } else {
-              if (container.children.length < 3) createDroplets();
-            }
-          });
-          container.appendChild(drop);
-        }
-      }
-      createDroplets();
-    }
+  function renderIsland(num) {
+    runIslandTask(num, gameState.islandProgress[num] || 0);
+  }
 
-    function taskEcho(islandNum) {
-      islandContent.innerHTML = '<span class="big-emoji">🦛</span><div class="logopotam-speech">Скажи "Ого!" громко, и кактус вырастет!</div><span class="cactus-img" id="cactusEmoji">🌵</span><button id="recordEchoBtn">🎤 Записать голос</button><div id="echoStatus"></div>';
-      document.getElementById('recordEchoBtn').addEventListener('click', async () => {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          const audioContext = new AudioContext();
-          const source = audioContext.createMediaStreamSource(stream);
-          const analyser = audioContext.createAnalyser();
-          source.connect(analyser);
-          analyser.fftSize = 256;
-          const dataArray = new Uint8Array(analyser.frequencyBinCount);
-          const checkVolume = () => {
-            analyser.getByteFrequencyData(dataArray);
-            let sum = dataArray.reduce((a,b) => a+b, 0);
-            if (sum > 800) {
-              document.getElementById('cactusEmoji').style.transform = 'scale(2)';
-              document.getElementById('echoStatus').innerHTML = '🌵 Кактус вырос!';
-              stream.getTracks().forEach(t => t.stop());
-              audioContext.close();
-              setTimeout(() => nextStep(islandNum), 1200);
-            } else {
-              requestAnimationFrame(checkVolume);
-            }
-          };
-          checkVolume();
-          setTimeout(() => {
-            if (stream.active) {
-              stream.getTracks().forEach(t => t.stop());
-              audioContext.close();
-              document.getElementById('echoStatus').innerHTML = 'Попробуй громче!';
-            }
-          }, 4000);
-        } catch (e) {
-          document.getElementById('echoStatus').innerHTML = '🎤 Микрофон недоступен. Идём дальше!';
-          setTimeout(() => nextStep(islandNum), 2000);
+  function taskIntro(num) {
+    islandContent.innerHTML = '<span style="font-size:4rem;">👻</span><div class="logopotam-speech">Хи-хи-хи! Я Тишина! Не пройдёшь!</div><span class="big-emoji">🦛</span><div class="logopotam-speech">О нет! Давай победим Тишину звуками!</div><button id="startIslandBtn">Да! 🎉</button>';
+    document.getElementById('startIslandBtn').addEventListener('click', () => nextStep(num));
+  }
+
+  function taskWaterCamel(num) {
+    islandContent.innerHTML = '<div style="display:flex;align-items:center;gap:15px;"><span class="big-emoji">🐪</span><span class="big-emoji">🪣</span></div><div class="bucket-scale"><div id="waterFill" class="fill"></div></div><div style="position:relative;width:100%;height:200px;" id="dropZone"></div><div class="logopotam-speech" style="font-size:1rem;">Лови капли! 💧</div>';
+    const zone = document.getElementById('dropZone');
+    const fill = document.getElementById('waterFill');
+    let collected = 0;
+    const max = 8;
+    function spawnDrop() {
+      const d = document.createElement('span');
+      d.className = 'droplet';
+      d.textContent = '💧';
+      d.style.left = Math.random()*85 + '%';
+      d.style.top = '-10px';
+      d.style.animationDuration = (1.5 + Math.random()*2) + 's';
+      d.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playSound('kap');
+        const splash = document.createElement('span');
+        splash.className = 'splash';
+        splash.textContent = '💦';
+        splash.style.left = d.style.left;
+        splash.style.top = '70%';
+        zone.appendChild(splash);
+        setTimeout(() => splash.remove(), 500);
+        d.remove();
+        collected++;
+        fill.style.width = (collected/max*100)+'%';
+        if (collected >= max) {
+          zone.innerHTML = '<span style="font-size:2rem;">🎉 Верблюд счастлив!</span>';
+          spawnConfetti();
+          playSound('win');
+          setTimeout(() => nextStep(num), 1200);
         }
       });
+      zone.appendChild(d);
+      setTimeout(() => { if (d.parentNode) d.remove(); }, 3500);
     }
+    for (let i = 0; i < 4; i++) spawnDrop();
+    setInterval(() => { if (zone.children.length < 5 && collected < max) spawnDrop(); }, 1200);
+  }
 
-    function taskReveal(islandNum) {
-      islandContent.innerHTML = '<div class="logopotam-speech">Кто спрятался? Води пальчиком!</div><div class="erase-area" id="eraseContainer"><canvas id="eraseCanvas"></canvas></div><div style="display: flex; gap: 20px; margin-top: 15px;"><button id="answerCat">🐱 Кошка</button><button id="answerDog">🐶 Собака</button></div>';
-      const canvas = document.getElementById('eraseCanvas');
-      const container = document.getElementById('eraseContainer');
-      canvas.width = container.clientWidth;
-      canvas.height = container.clientHeight;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#d4a373';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.font = '80px Arial';
-      ctx.fillStyle = '#8b5a2b';
-      ctx.fillText('🐱', canvas.width/2-40, canvas.height/2+20);
-      function erase(e) {
-        const rect = canvas.getBoundingClientRect();
-        const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
-        const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
-        ctx.clearRect(x-15, y-15, 30, 30);
+  function taskEcho(num) {
+    islandContent.innerHTML = '<span class="big-emoji">🦛</span><div class="logopotam-speech">Скажи "Ого!" громко!</div><div style="position:relative;"><span class="cactus-img" id="cactusEmoji">🌵</span><span class="cactus-flower" id="cactusFlower">🌸</span></div><button id="recordEchoBtn">🎤 Записать</button><div id="echoStatus"></div>';
+    document.getElementById('recordEchoBtn').addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+        const ctx = new AudioContext();
+        const src = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        src.connect(analyser);
+        analyser.fftSize = 256;
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const check = () => {
+          analyser.getByteFrequencyData(data);
+          let sum = data.reduce((a,b)=>a+b,0);
+          if (sum > 800) {
+            document.getElementById('cactusEmoji').style.transform = 'scale(2.2)';
+            document.getElementById('cactusFlower').style.opacity = '1';
+            document.getElementById('echoStatus').innerHTML = '🌵 Кактус вырос!';
+            spawnConfetti();
+            playSound('win');
+            stream.getTracks().forEach(t=>t.stop());
+            ctx.close();
+            setTimeout(() => nextStep(num), 1200);
+          } else requestAnimationFrame(check);
+        };
+        check();
+        setTimeout(() => {
+          if (stream.active) { stream.getTracks().forEach(t=>t.stop()); ctx.close(); document.getElementById('echoStatus').innerHTML='Попробуй громче!'; }
+        }, 4000);
+      } catch(e) {
+        document.getElementById('echoStatus').innerHTML = '🎤 Микрофон недоступен. Идём дальше!';
+        setTimeout(() => nextStep(num), 2000);
       }
-      canvas.addEventListener('touchmove', erase);
-      canvas.addEventListener('mousemove', erase);
-      document.getElementById('answerCat').addEventListener('click', () => {
-        const star = document.createElement('div');
-        star.className = 'success-animation';
-        star.textContent = '⭐';
-        star.style.left = '50%';
-        star.style.top = '40%';
-        islandContent.appendChild(star);
-        setTimeout(() => star.remove(), 700);
-        nextStep(islandNum);
-      });
-      document.getElementById('answerDog').addEventListener('click', () => {
-        alert('Попробуй ещё!');
-      });
-    }
+    });
+  }
 
-    function taskFootprints(islandNum) {
-      islandContent.innerHTML = '<div class="logopotam-speech">Веди пальцем по следам: "Топ-топ-топ"</div><div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin: 20px 0;" id="footprintsRow">' + Array.from({length: 5}, (_,i) => '<span class="footprint" data-index="' + i + '" style="font-size: 3rem; opacity: 0.5;">👣</span>').join('') + '</div><div id="footprintMsg"></div>';
-      const prints = document.querySelectorAll('.footprint');
-      let currentIdx = 0;
-      prints.forEach((p, idx) => {
-        p.addEventListener('touchstart', (e) => {
-          e.preventDefault();
-          if (idx === currentIdx) {
-            p.style.opacity = '1';
-            p.style.color = '#ffb703';
-            currentIdx++;
-            if (currentIdx === prints.length) {
-              document.getElementById('footprintMsg').innerHTML = '🎉 Молодец!';
-              setTimeout(() => nextStep(islandNum), 800);
-            }
+  function taskReveal(num) {
+    islandContent.innerHTML = '<div class="logopotam-speech">Кто спрятался? Води пальчиком!</div><div class="erase-area" id="eraseContainer"><canvas id="eraseCanvas"></canvas></div><div style="display:flex;gap:20px;margin-top:15px;"><button id="answerCat">🐱 Кошка</button><button id="answerDog">🐶 Собака</button></div>';
+    const canvas = document.getElementById('eraseCanvas');
+    const cont = document.getElementById('eraseContainer');
+    canvas.width = cont.clientWidth;
+    canvas.height = cont.clientHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#d4a373';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    // Рисуем песком
+    for (let i=0;i<200;i++) {
+      ctx.fillStyle = `rgba(${180+Math.random()*75},${100+Math.random()*80},${40+Math.random()*40},0.8)`;
+      ctx.beginPath();
+      ctx.arc(Math.random()*canvas.width, Math.random()*canvas.height, 2+Math.random()*4, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.font = '80px Arial';
+    ctx.fillStyle = '#6b4a2b';
+    ctx.fillText('🐱', canvas.width/2-40, canvas.height/2+20);
+    function erase(e) {
+      const r = canvas.getBoundingClientRect();
+      const x = (e.touches?e.touches[0].clientX:e.clientX)-r.left;
+      const y = (e.touches?e.touches[0].clientY:e.clientY)-r.top;
+      ctx.clearRect(x-18, y-18, 36, 36);
+    }
+    canvas.addEventListener('touchmove', erase);
+    canvas.addEventListener('mousemove', erase);
+    document.getElementById('answerCat').addEventListener('click', () => {
+      spawnConfetti();
+      playSound('win');
+      nextStep(num);
+    });
+    document.getElementById('answerDog').addEventListener('click', () => alert('Попробуй ещё!'));
+  }
+
+  function taskFootprints(num) {
+    islandContent.innerHTML = '<div class="logopotam-speech">Веди пальцем по следам: "Топ-топ-топ"</div><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:15px;margin:20px 0;" id="fpRow">'+
+      Array.from({length:6},(_,i)=>'<span class="fp" data-idx="'+i+'" style="font-size:3rem;opacity:0.4;transition:0.3s;">👣</span>').join('')+'</div><div id="fpMsg"></div>';
+    let idx = 0;
+    document.querySelectorAll('.fp').forEach((p,i) => {
+      p.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (i === idx) {
+          playSound('top');
+          p.style.opacity = '1';
+          p.style.color = '#ffb703';
+          p.style.transform = 'scale(1.3)';
+          idx++;
+          if (idx === 6) {
+            document.getElementById('fpMsg').innerHTML = '🎉 Молодец! Топ-топ!';
+            spawnConfetti();
+            playSound('win');
+            setTimeout(() => nextStep(num), 900);
           }
-        });
+        }
       });
-    }
-
-    function islandComplete(islandNum) {
-      if (!gameState.completedIslands.includes(islandNum)) {
-        gameState.completedIslands.push(islandNum);
-        if (gameState.currentIsland < TOTAL_ISLANDS) gameState.currentIsland++;
-        saveProgress();
-      }
-      clearIslandContent();
-      islandContent.innerHTML = '<span class="big-emoji">🦛</span><div class="logopotam-speech">Тишина убежала! Замок №' + islandNum + ' открыт!</div><span style="font-size: 4rem;">🔓</span><button id="backToMapBtn">🗺️ На карту</button>';
-      document.getElementById('backToMapBtn').addEventListener('click', () => {
-        renderMap();
-        showScreen(mapScreen);
-      });
-      renderMap();
-    }
-
-    document.getElementById('toCurrentIslandBtn').addEventListener('click', () => {
-      if (gameState.currentIsland <= TOTAL_ISLANDS) startIsland(gameState.currentIsland);
     });
-    document.getElementById('parentsBtnMap').addEventListener('click', () => showScreen(parentsScreen));
-    document.getElementById('parentsBtnIsland').addEventListener('click', () => showScreen(parentsScreen));
-    document.getElementById('closeParentsBtn').addEventListener('click', () => {
-      showScreen(mapScreen.classList.contains('active') ? mapScreen : islandScreen);
-    });
+  }
 
-    loadProgress();
+  function islandComplete(num) {
+    if (!gameState.completedIslands.includes(num)) {
+      gameState.completedIslands.push(num);
+      if (gameState.currentIsland < TOTAL_ISLANDS) gameState.currentIsland++;
+      saveProgress();
+    }
+    clearIslandContent();
+    islandContent.innerHTML = '<span class="big-emoji">🦛</span><div class="logopotam-speech">Тишина убежала! Замок №'+num+' открыт!</div><span style="font-size:4rem;">🔓</span><span style="font-size:3rem;">🗝️</span><button id="backToMapBtn">🗺️ На карту</button>';
+    spawnConfetti();
+    playSound('key');
+    document.getElementById('backToMapBtn').addEventListener('click', () => { renderMap(); showScreen(mapScreen); });
     renderMap();
-  })();
+  }
+
+  // Кнопки навигации
+  document.getElementById('toCurrentIslandBtn').addEventListener('click', () => {
+    if (gameState.currentIsland <= TOTAL_ISLANDS) startIsland(gameState.currentIsland);
+  });
+  document.getElementById('parentsBtnMap').addEventListener('click', () => showScreen(parentsScreen));
+  document.getElementById('parentsBtnIsland').addEventListener('click', () => showScreen(parentsScreen));
+  document.getElementById('closeParentsBtn').addEventListener('click', () => showScreen(document.querySelector('.screen.active')===islandScreen?islandScreen:mapScreen));
+
+  // Инициализация
+  loadProgress();
+  renderMap();
+  if (gameState.completedIslands.length === TOTAL_ISLANDS) setNightMode(true);
+})();
 </script>
 </body>
 </html>
